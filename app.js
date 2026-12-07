@@ -1,4 +1,5 @@
-/* Protótipo navegável · Envio de áudio (Propostas 1 e 2) — PhizChat */
+/* Protótipo navegável · Envio de áudio (Proposta 1) — PhizChat
+   Fluxo: Início → Registro (nome) → Conversas → Grupo "Amigos para sempre" */
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -265,7 +266,7 @@
   /* ---------- composer ---------- */
   var chat = $('#chat'), cmp = $('#cmp'), fab = $('#fab'), lockPill = $('#lockPill'),
       side = $('#side'), sideMain = $('#sideMain'), sideOnce = $('#sideOnce');
-  var S = { flow: 1, state: 'idle', rec: null, player: null, once: false };
+  var S = { flow: 1, state: 'idle', rec: null, player: null, once: false }; // proposta 1 fixa
 
   function setLayer(html, tall) {
     Array.prototype.slice.call(cmp.children).forEach(function (o) {
@@ -481,45 +482,85 @@
   document.addEventListener('contextmenu', function (e) { if (e.target.closest('.chat')) e.preventDefault(); });
 
   /* ---------- navegação ---------- */
-  var landing = $('#landing');
-  function openFlow(n) {
-    S.flow = n;
-    chat.classList.toggle('f1', n === 1); chat.classList.toggle('f2', n === 2);
-    landing.hidden = true; chat.hidden = false;
-    seed(); goIdle();
-    requestAnimationFrame(function () { toBottom(false); });
-  }
-  function openLanding() {
-    if (S.rec) S.rec.discard();
-    if (current) current.pause();
-    S.state = 'idle'; S.rec = null;
-    chat.hidden = true; landing.hidden = false;
-  }
-  /* 1º passo: permissão do microfone, antes de qualquer tarefa */
-  var ldPerm = $('#ldPerm'), ldPick = $('#ldPick'), hashFlow = /proposta-(1|2)/.exec(location.hash);
-  function afterPerm() {
-    ldPerm.hidden = true; ldPick.hidden = false;
-    $('#ldNote').hidden = Mic.ok;
-    if (hashFlow) { openFlow(+hashFlow[1]); hashFlow = null; }
-  }
-  $('#ldAllow').addEventListener('click', function () {
-    Mic.denied = false;
-    var b = this; b.disabled = true;
-    Mic.ensure().then(function (ok) {
-      b.disabled = false;
-      if (ok) afterPerm(); else $('#ldPermNote').hidden = false;
-    });
-  });
-  $('#ldSkip').addEventListener('click', function () { Mic.denied = true; afterPerm(); });
-  document.querySelectorAll('.ld-opt').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var n = +b.dataset.flow;
-      location.hash = 'proposta-' + n;
-      openFlow(n);
-      if (!Mic.ok) toast('Sem microfone: gravação simulada');
-    });
-  });
-  $('#btnBack').addEventListener('click', function () { history.replaceState(null, '', location.pathname); openLanding(); });
+  var SCREENS = ['inicio', 'registro', 'conversas', 'chat'];
+  function show(id) { SCREENS.forEach(function (k) { $('#' + k).hidden = k !== id; }); }
 
-  document.querySelectorAll('#landing [data-ic]').forEach(function (el) { el.innerHTML = ic(el.dataset.ic, 32); });
+  /* Conversas (Figma 21144:11328) */
+  var A = 'assets/conversas/', U = 'assets/ui/';
+  var CHATS = [
+    { av: A + 'futebol.jpg', nm: 'Futebol da Firma', tm: '10:50', nw: 1, by: 'Gabriel Neves', pv: 'Fechou!', mute: 1, n: 1 },
+    { av: A + 'vitor-hugo.jpg', nm: 'Vitor Hugo', tm: '10:48', ic: 'mic', pv: 'Mensagem de voz (0:12)' },
+    { av: 'assets/group.jpg', nm: 'Amigos para sempre', tm: '10:28', nw: 1, by: 'Ricardo', pv: 'Booa, vamos no Starbucks então, perto do escritório!', two: 1, mute: 1, n: 1, open: 1 },
+    { av: A + 'vitor-machado.jpg', nm: 'Vitor da Silva Machado', tm: 'Ontem', ck: 1, ic: 'camera', pv: '1:17' },
+    { av: A + 'ana-maria.jpg', nm: 'Ana Maria', tm: 'Saturday', nw: 1, ck: 1, ic: 'camera', pv: 'Photo', mute: 1, n: 1 },
+    { av: A + 'vitor-hugo.jpg', nm: 'Ana Julia Mariano', tm: '17/04/25', ic: 'camera', pv: 'Photo' },
+    { av: A + 'catarina.jpg', nm: 'Catarina Garcia', tm: '16/04/25', pv: 'Obrigado, Catarina!' },
+    { av: A + 'vitor-hugo.jpg', nm: 'Liam Smith', tm: '15/04/25', pv: 'Great job, Liam!' },
+    { av: A + 'vitor-hugo.jpg', nm: 'Sofia Patel', tm: '14/04/25', pv: 'Well done, Sofia!' }
+  ];
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  $('#cvList').innerHTML = CHATS.map(function (c) {
+    var tag = c.open ? 'button' : 'div';
+    return '<li><' + tag + ' class="ci"' + (c.open ? ' type="button" id="openGroup"' : '') + '>' +
+      '<img class="ci-av" src="' + c.av + '" alt="">' +
+      '<span class="ci-tx"><span class="ci-top"><span class="ci-nm">' + esc(c.nm) + '</span>' +
+      '<span class="ci-tm' + (c.nw ? ' new' : '') + '">' + c.tm + '</span></span>' +
+      '<span class="ci-bot"><span class="ci-pv' + (c.two ? ' two' : '') + '">' +
+      (c.ck ? '<img src="' + U + 'check.svg" width="20" height="20" alt="">' : '') +
+      (c.ic ? '<img src="' + U + c.ic + '.svg" width="16" height="16" alt="">' : '') +
+      '<span>' + (c.by ? '<b>' + esc(c.by) + ':</b> ' : '') + esc(c.pv) + '</span></span>' +
+      (c.mute || c.n ? '<span class="ci-opt">' + (c.mute ? '<img src="' + U + 'silent.svg" width="16" height="16" alt="Silenciada">' : '') +
+        (c.n ? '<span class="ci-tag">' + c.n + '</span>' : '') + '</span>' : '') +
+      '</span></span></' + tag + '></li>';
+  }).join('');
+
+  /* Grupo: a conversa é montada uma vez e mantém os áudios enviados ao voltar */
+  var seeded = false;
+  function openChat() {
+    show('chat');
+    if (!seeded) { seed(); goIdle(); seeded = true; }
+    requestAnimationFrame(function () { toBottom(false); });
+    if (!Mic.ok) toast('Sem microfone: gravação simulada');
+  }
+  function leaveChat() {
+    if (S.rec && (S.state === 'hold' || S.state === 'locked' || S.state === 'paused')) { S.rec.discard(); goIdle(); }
+    if (current) current.pause();
+    show('conversas');
+  }
+  $('#openGroup').addEventListener('click', openChat);
+  $('#btnBack').addEventListener('click', leaveChat);
+
+  /* Início → Registro */
+  var nome = $('#regNome'), go = $('#regGo');
+  $('#btnIniciar').addEventListener('click', function () { show('registro'); setTimeout(function () { nome.focus(); }, 60); });
+  nome.addEventListener('input', function () { go.disabled = !nome.value.trim(); });
+
+  /* Registro do participante: fica no navegador e é enviado para /api/registro (Vercel Blob) */
+  function registrar(n) {
+    var r = { id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)),
+      nome: n, inicio: new Date().toISOString(), proposta: 1,
+      largura: window.innerWidth, altura: window.innerHeight, userAgent: navigator.userAgent };
+    try { localStorage.setItem('phizTesteParticipante', JSON.stringify(r)); } catch (e) {}
+    try {
+      fetch('api/registro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(r), keepalive: true })
+        .catch(function () {});
+    } catch (e) {}
+  }
+  var registrado = false;
+  function toConversas() { show('conversas'); $('#cvScroll').scrollTop = 0; }
+  $('#regForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = nome.value.trim().replace(/\s+/g, ' ');
+    if (!n || go.disabled) return;
+    if (!registrado) { registrar(n); registrado = true; }
+    nome.blur();
+    // pede o microfone já aqui, para não interromper a tarefa de gravação depois
+    Mic.denied = false; go.disabled = true;
+    Mic.ensure().then(function (ok) {
+      go.disabled = false;
+      if (ok) toConversas();
+      else { $('#regNote').hidden = false; $('#regSkip').hidden = false; }
+    });
+  });
+  $('#regSkip').addEventListener('click', function () { Mic.denied = true; toConversas(); });
 })();

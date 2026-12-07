@@ -15,34 +15,64 @@
 </head>
 <body>
 <div id="stage">
-  <!-- Abertura do teste -->
-  <section id="landing" class="landing">
-    <div class="ld-inner ld-perm" id="ldPerm">
-      <span class="ld-micic" data-ic="micFilled"></span>
-      <h1>Permita o microfone</h1>
-      <p class="ld-lead">Neste teste você vai gravar e ouvir áudios de verdade. Libere o microfone agora para não ser interrompido durante as tarefas.</p>
-      <button class="ld-cta" id="ldAllow">Permitir microfone</button>
-      <button class="ld-skip" id="ldSkip">Continuar sem microfone</button>
-      <p class="ld-note" id="ldPermNote" hidden>O navegador bloqueou o microfone. Libere nas configurações do site e toque em Permitir de novo, ou continue com a gravação simulada.</p>
-    </div>
-    <div class="ld-inner" id="ldPick" hidden>
-      <img class="ld-logo" src="assets/group.jpg" alt="">
-      <h1>Envio de áudio</h1>
-      <p class="ld-lead">Protótipo para teste de usabilidade. Escolha a proposta e grave um áudio na conversa do grupo.</p>
-      <button class="ld-opt" data-flow="1">
-        <span class="ld-num">1</span>
-        <span class="ld-txt"><b>Proposta 1</b><small>Barra única, com pausa e visualização única ao lado</small></span>
-      </button>
-      <button class="ld-opt" data-flow="2">
-        <span class="ld-num">2</span>
-        <span class="ld-txt"><b>Proposta 2</b><small>Painel de duas linhas, com controles embaixo</small></span>
-      </button>
-      <p class="ld-note" id="ldNote" hidden>Sem microfone: a gravação é simulada.</p>
+  <!-- Início -->
+  <section id="inicio" class="screen inicio">
+    <div class="in-wrap">
+      <img class="in-logo" src="assets/ui/logo-inicio.svg" width="200" height="53" alt="PhizChat">
+      <button class="in-btn" id="btnIniciar">Iniciar</button>
     </div>
   </section>
 
+  <!-- Registro do teste -->
+  <section id="registro" class="screen registro" hidden>
+    <div class="sb" aria-hidden="true">
+      <span class="sb-time">9:41</span>
+      <span class="sb-lv"><span data-ic="cell"></span><span data-ic="wifi"></span><span class="sb-bat"><i></i></span></span>
+    </div>
+    <form class="rg" id="regForm" novalidate>
+      <h1 class="rg-title">Qual é o seu nome?</h1>
+      <label class="rg-field">
+        <span class="sr">Seu nome</span>
+        <input id="regNome" name="nome" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="go" maxlength="60" placeholder="Nome e sobrenome">
+      </label>
+      <button type="submit" class="rg-cta" id="regGo" disabled>Começar teste</button>
+      <p class="rg-note" id="regNote" hidden>O navegador bloqueou o microfone. Libere nas configurações do site e toque em Começar teste de novo, ou siga com a gravação simulada.</p>
+      <button type="button" class="rg-skip" id="regSkip" hidden>Continuar sem microfone</button>
+    </form>
+  </section>
+
+  <!-- Conversas -->
+  <section id="conversas" class="screen conversas" hidden>
+    <div class="sb" aria-hidden="true">
+      <span class="sb-time">9:41</span>
+      <span class="sb-lv"><span data-ic="cell"></span><span data-ic="wifi"></span><span class="sb-bat"><i></i></span></span>
+    </div>
+    <div class="cv-bar">
+      <button class="cv-ibtn" aria-label="Mais opções"><img src="assets/ui/more.svg" width="24" height="24" alt=""></button>
+      <span class="cv-sp"></span>
+      <button class="cv-ibtn" aria-label="Assistente"><img src="assets/ui/ai.svg" width="24" height="24" alt=""></button>
+      <button class="cv-ibtn green" aria-label="Nova conversa"><img src="assets/ui/plus.svg" width="24" height="24" alt=""></button>
+    </div>
+    <div class="cv-scroll" id="cvScroll">
+      <div class="cv-logo"><img src="assets/ui/logo.svg" width="121" height="24" alt="PhizChat"></div>
+      <div class="cv-search"><img src="assets/ui/search.svg" width="24" height="24" alt=""><span>Search chats, profiles, channels...</span></div>
+      <div class="cv-arch"><img src="assets/ui/archive.svg" width="24" height="24" alt=""><span>Archived</span></div>
+      <ul class="cv-list" id="cvList"></ul>
+    </div>
+    <nav class="tabbar" aria-label="Navegação principal">
+      <div class="tb-pill">
+        <span class="tb-item on"><img src="assets/ui/tab-conversas.svg" width="24" height="24" alt=""><b>Conversas</b></span>
+        <span class="tb-item"><img src="assets/ui/tab-ligacoes.svg" width="24" height="24" alt=""><b>Ligações</b></span>
+        <span class="tb-item"><img src="assets/ui/tab-descobrir.svg" width="24" height="24" alt=""><b>Descobrir</b></span>
+        <span class="tb-item"><img src="assets/ui/tab-contatos.svg" width="24" height="24" alt=""><b>Contatos</b></span>
+        <span class="tb-item"><img src="assets/ui/tab-eu.svg" width="24" height="24" alt=""><b>Eu</b></span>
+      </div>
+      <div class="homeind"><i></i></div>
+    </nav>
+  </section>
+
   <!-- Conversa -->
-  <section id="chat" class="chat" hidden>
+  <section id="chat" class="screen chat f1" hidden>
     <div class="sb" aria-hidden="true">
       <span class="sb-time">9:41</span>
       <span class="sb-lv"><span data-ic="cell"></span><span data-ic="wifi"></span><span class="sb-bat"><i></i></span></span>
@@ -51,7 +81,7 @@
       <button class="hd-btn" id="btnBack" aria-label="Voltar"></button>
       <img class="hd-av" src="assets/group.jpg" alt="">
       <div class="hd-txt">
-        <div class="hd-name">Best Friends Forever</div>
+        <div class="hd-name">Amigos para sempre</div>
         <div class="hd-status" id="hdStatus">Alice, Bruno, Márcia, Daniela, João</div>
       </div>
       <button class="hd-btn" aria-label="Chamada de vídeo" data-ic="video"></button>

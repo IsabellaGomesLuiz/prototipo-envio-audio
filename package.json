@@ -1,0 +1,8 @@
+{
+  "name": "prototipo-envio-audio",
+  "private": true,
+  "description": "Protótipo navegável de envio de áudio do PhizChat para teste de usabilidade",
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}
