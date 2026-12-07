@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<title>Envio de áudio · Protótipo PhizChat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="stage">
+  <!-- Abertura do teste -->
+  <section id="landing" class="landing">
+    <div class="ld-inner ld-perm" id="ldPerm">
+      <span class="ld-micic" data-ic="micFilled"></span>
+      <h1>Permita o microfone</h1>
+      <p class="ld-lead">Neste teste você vai gravar e ouvir áudios de verdade. Libere o microfone agora para não ser interrompido durante as tarefas.</p>
+      <button class="ld-cta" id="ldAllow">Permitir microfone</button>
+      <button class="ld-skip" id="ldSkip">Continuar sem microfone</button>
+      <p class="ld-note" id="ldPermNote" hidden>O navegador bloqueou o microfone. Libere nas configurações do site e toque em Permitir de novo, ou continue com a gravação simulada.</p>
+    </div>
+    <div class="ld-inner" id="ldPick" hidden>
+      <img class="ld-logo" src="assets/group.jpg" alt="">
+      <h1>Envio de áudio</h1>
+      <p class="ld-lead">Protótipo para teste de usabilidade. Escolha a proposta e grave um áudio na conversa do grupo.</p>
+      <button class="ld-opt" data-flow="1">
+        <span class="ld-num">1</span>
+        <span class="ld-txt"><b>Proposta 1</b><small>Barra única, com pausa e visualização única ao lado</small></span>
+      </button>
+      <button class="ld-opt" data-flow="2">
+        <span class="ld-num">2</span>
+        <span class="ld-txt"><b>Proposta 2</b><small>Painel de duas linhas, com controles embaixo</small></span>
+      </button>
+      <p class="ld-note" id="ldNote" hidden>Sem microfone: a gravação é simulada.</p>
+    </div>
+  </section>
+
+  <!-- Conversa -->
+  <section id="chat" class="chat" hidden>
+    <div class="sb" aria-hidden="true">
+      <span class="sb-time">9:41</span>
+      <span class="sb-lv"><span data-ic="cell"></span><span data-ic="wifi"></span><span class="sb-bat"><i></i></span></span>
+    </div>
+    <header class="hd">
+      <button class="hd-btn" id="btnBack" aria-label="Voltar"></button>
+      <img class="hd-av" src="assets/group.jpg" alt="">
+      <div class="hd-txt">
+        <div class="hd-name">Best Friends Forever</div>
+        <div class="hd-status" id="hdStatus">Alice, Bruno, Márcia, Daniela, João</div>
+      </div>
+      <button class="hd-btn" aria-label="Chamada de vídeo" data-ic="video"></button>
+      <button class="hd-btn" aria-label="Ligar" data-ic="call"></button>
+    </header>
+
+    <main class="thread" id="thread">
+      <div class="thread-in" id="threadIn"></div>
+    </main>
+
+    <div class="dock" id="dock">
+      <div class="cmp" id="cmp"></div>
+      <div class="lockpill" id="lockPill" aria-hidden="true">
+        <span class="lp-lock" data-ic="lock"></span>
+        <span class="lp-chev" data-ic="chevUp"></span>
+      </div>
+      <div class="side" id="side">
+        <button class="side-btn" id="sideOnce" aria-label="Visualização única" data-ic="once"></button>
+        <button class="side-btn" id="sideMain" aria-label="Pausar gravação"></button>
+      </div>
+      <button class="fab" id="fab" aria-label="Gravar áudio">
+        <span class="fab-ring"></span>
+        <span class="fab-ic fab-mic" data-ic="mic"></span>
+        <span class="fab-ic fab-send" data-ic="send"></span>
+      </button>
+      <div class="homeind"><i></i></div>
+    </div>
+  </section>
+</div>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
