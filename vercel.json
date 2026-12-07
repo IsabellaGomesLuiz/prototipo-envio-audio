@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/(inicio|registro|chat-list|chat)", "destination": "/index.html" }
+  ]
+}

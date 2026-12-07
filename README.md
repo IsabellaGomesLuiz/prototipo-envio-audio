@@ -3,6 +3,7 @@
 Protótipo navegável do envio de áudio do PhizChat, para teste de usabilidade (Proposta 1).
 
 Fluxo: **Início → Qual é o seu nome? → Conversas → grupo "Amigos para sempre"** (onde o teste acontece).
+Cada tela tem seu endereço: `/inicio`, `/registro`, `/chat-list` e `/chat` (regras em `vercel.json`). A cada troca de tela o Contentsquare recebe uma página virtual com esse endereço.
 O microfone é pedido ao tocar em "Começar teste". As telas vão até 395px de largura; no computador aparecem dentro de um aparelho.
 
 A versão anterior (permissão de microfone + escolha entre Propostas 1 e 2) está na branch `backup/telas-antigas`.

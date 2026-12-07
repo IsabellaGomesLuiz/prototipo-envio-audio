@@ -482,15 +482,31 @@
   document.addEventListener('contextmenu', function (e) { if (e.target.closest('.chat')) e.preventDefault(); });
 
   /* ---------- navegação ---------- */
-  var SCREENS = ['inicio', 'registro', 'conversas', 'chat'];
-  function show(id) { SCREENS.forEach(function (k) { $('#' + k).hidden = k !== id; }); }
+  /* Cada tela tem um endereço próprio (sem #), para o Contentsquare/Hotjar separar as páginas */
+  var ROUTES = { inicio: '/inicio', registro: '/registro', conversas: '/chat-list', chat: '/chat' };
+  var SCREENS = Object.keys(ROUTES), atual = null;
+  function screenFor(path) {
+    path = path.replace(/\/+$/, '') || '/';
+    for (var k in ROUTES) if (ROUTES[k] === path) return k;
+    return 'inicio';
+  }
+  window._uxa = window._uxa || [];
+  function show(id, how) {
+    SCREENS.forEach(function (k) { $('#' + k).hidden = k !== id; });
+    var prev = atual; atual = id;
+    var url = ROUTES[id] + location.search;
+    if (how === 'replace') history.replaceState({ s: id }, '', url);
+    else if (how !== 'pop') history.pushState({ s: id }, '', url);
+    // página virtual no Contentsquare a cada troca de tela (a primeira é contada pela própria tag)
+    if (prev !== null && prev !== id) window._uxa.push(['trackPageview', ROUTES[id]]);
+  }
 
   /* Conversas (Figma 21144:11328) */
   var A = 'assets/conversas/', U = 'assets/ui/';
   var CHATS = [
+    { av: 'assets/group.jpg', nm: 'Amigos para sempre', tm: '10:28', nw: 1, by: 'Ricardo', pv: 'Booa, vamos no Starbucks então, perto do escritório!', two: 1, mute: 1, n: 1, open: 1 },
     { av: A + 'futebol.jpg', nm: 'Futebol da Firma', tm: '10:50', nw: 1, by: 'Gabriel Neves', pv: 'Fechou!', mute: 1, n: 1 },
     { av: A + 'vitor-hugo.jpg', nm: 'Vitor Hugo', tm: '10:48', ic: 'mic', pv: 'Mensagem de voz (0:12)' },
-    { av: 'assets/group.jpg', nm: 'Amigos para sempre', tm: '10:28', nw: 1, by: 'Ricardo', pv: 'Booa, vamos no Starbucks então, perto do escritório!', two: 1, mute: 1, n: 1, open: 1 },
     { av: A + 'vitor-machado.jpg', nm: 'Vitor da Silva Machado', tm: 'Ontem', ck: 1, ic: 'camera', pv: '1:17' },
     { av: A + 'ana-maria.jpg', nm: 'Ana Maria', tm: 'Saturday', nw: 1, ck: 1, ic: 'camera', pv: 'Photo', mute: 1, n: 1 },
     { av: A + 'vitor-hugo.jpg', nm: 'Ana Julia Mariano', tm: '17/04/25', ic: 'camera', pv: 'Photo' },
@@ -516,18 +532,22 @@
 
   /* Grupo: a conversa é montada uma vez e mantém os áudios enviados ao voltar */
   var seeded = false;
-  function openChat() {
-    show('chat');
+  function openChat(how) {
+    show('chat', how);
     if (!seeded) { seed(); goIdle(); seeded = true; }
     requestAnimationFrame(function () { toBottom(false); });
     if (!Mic.ok) toast('Sem microfone: gravação simulada');
   }
-  function leaveChat() {
+  function stopChat() {
     if (S.rec && (S.state === 'hold' || S.state === 'locked' || S.state === 'paused')) { S.rec.discard(); goIdle(); }
     if (current) current.pause();
-    show('conversas');
   }
-  $('#openGroup').addEventListener('click', openChat);
+  var veioDaLista = false;
+  function leaveChat() {
+    if (veioDaLista) { veioDaLista = false; history.back(); return; } // o popstate troca a tela
+    stopChat(); show('conversas');
+  }
+  $('#openGroup').addEventListener('click', function () { veioDaLista = true; openChat(); });
   $('#btnBack').addEventListener('click', leaveChat);
 
   /* Início → Registro */
@@ -547,7 +567,7 @@
     } catch (e) {}
   }
   var registrado = false;
-  function toConversas() { show('conversas'); $('#cvScroll').scrollTop = 0; }
+  function toConversas(how) { show('conversas', how); $('#cvScroll').scrollTop = 0; }
   $('#regForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var n = nome.value.trim().replace(/\s+/g, ' ');
@@ -563,4 +583,14 @@
     });
   });
   $('#regSkip').addEventListener('click', function () { Mic.denied = true; toConversas(); });
+
+  function route(how) {
+    var k = screenFor(location.pathname);
+    if (atual === 'chat' && k !== 'chat') stopChat();
+    if (k === 'chat') openChat(how);
+    else if (k === 'conversas') toConversas(how);
+    else show(k, how);
+  }
+  window.addEventListener('popstate', function () { veioDaLista = false; route('pop'); });
+  route('replace');
 })();
