@@ -1,5 +1,16 @@
 {
   "rewrites": [
-    { "source": "/(inicio|registro|chat-list|chat)", "destination": "/index.html" }
+    {
+      "source": "/(inicio|registro|chat-list|chat)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/flow",
+      "destination": "/flow/index.html"
+    },
+    {
+      "source": "/flow/:j/:s?",
+      "destination": "/flow/index.html"
+    }
   ]
 }
