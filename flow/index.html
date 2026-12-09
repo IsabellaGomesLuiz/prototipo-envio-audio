@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>PhizChat · Fluxo de áudio · Protótipo navegável</title>
+<title>PhizChat · Mensagem de voz · Protótipo navegável</title>
 <base href="/flow/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,47 +14,33 @@
 <script src="https://t.contentsquare.net/uxa/d3fa59e09be83.js" defer></script>
 </head>
 <body>
-<div id="app">
-  <aside id="nav" aria-label="Jornadas e estados">
-    <div class="nav-hd">
-      <div class="nav-tt">Fluxo de áudio</div>
-      <div class="nav-sub">Chat Screen · Mobile App</div>
-      <button class="nav-x" id="navClose" aria-label="Fechar lista de estados">×</button>
-    </div>
-    <div class="nav-opts">
-      <div class="seg" role="group" aria-label="Idioma dos textos do Figma">
-        <button data-lang="en" class="on">Texto do Figma</button><button data-lang="pt">Tudo em PT</button>
+<div class="em-shell" id="app">
+  <div id="navwrap">
+    <nav class="em-tabs" id="tabs" role="tablist" aria-label="Funcionalidades"></nav>
+    <aside class="em-side" id="nav" aria-label="Jornadas e estados">
+      <div class="em-side-head">
+        <div class="em-kicker"><img src="assets/img/logomark-green.svg" alt=""><span>Protótipo · Chat mobile</span></div>
+        <h1 id="sideTitle"></h1>
+        <button class="nav-x" id="navClose" aria-label="Fechar">×</button>
       </div>
-      <label class="tgl"><input type="checkbox" id="optMotion"> Reduzir movimento</label>
-    </div>
-    <nav id="navList"></nav>
-  </aside>
+      <nav class="em-journeys" id="navList"></nav>
+      <div class="em-sim" id="sim"></div>
+    </aside>
+  </div>
 
-  <main id="stage">
+  <main class="em-main" id="stage">
+    <div class="em-top">
+      <button class="em-rm" id="optMotion" aria-pressed="false">Reduzir movimento</button>
+      <div class="em-lang" role="group" aria-label="Idioma dos textos">
+        <button data-lang="pt">PT</button><button data-lang="en">Figma</button>
+      </div>
+    </div>
     <div id="phone">
       <div class="sbar" aria-hidden="true"><span>9:41</span><span class="sb-r"></span></div>
       <div id="screens"></div>
       <div class="homeind" aria-hidden="true"></div>
     </div>
-    <div id="pager">
-      <button id="prevSt" aria-label="Estado anterior">‹</button>
-      <span id="pgLbl"></span>
-      <button id="nextSt" aria-label="Próximo estado">›</button>
-    </div>
   </main>
-
-  <aside id="notes" aria-label="Anotações do estado">
-    <div class="nt-j" id="ntJ"></div>
-    <h1 class="nt-t" id="ntT"></h1>
-    <p class="nt-d" id="ntD"></p>
-    <div class="nt-h" id="ntH"></div>
-    <div class="nt-sec">Micro-interações</div>
-    <pre class="nt-mi" id="ntMi"></pre>
-    <div class="nt-btns">
-      <button id="cpState">Copiar anotações deste estado</button>
-      <button id="cpAll" class="ghost">Copiar todas</button>
-    </div>
-  </aside>
 
   <button id="navOpen" aria-label="Abrir lista de estados"><span></span>Estados</button>
   <div id="toast" role="status" aria-live="polite"></div>

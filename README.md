@@ -22,6 +22,6 @@ Sem o Blob conectado, o teste funciona normalmente; só o nome não fica salvo.
 ## /flow — protótipo navegável do fluxo de áudio
 
 Pasta `flow/`, servida em `https://prototipo-envio-audio.vercel.app/flow` (Figma: Chat Screen · Mobile App, seção 21337-70886).
-Cada estado tem URL própria, `/flow/<jornada>/<estado>` (ex.: `/flow/enviar/travado`). No desktop há a lista de jornadas à esquerda, o aparelho no centro e as anotações de micro-interação à direita (com botão de copiar); no celular a lista abre pela aba "Estados" na borda esquerda. Setas ← → do teclado passam de estado.
+Cada estado tem URL própria, `/flow/<jornada>/<estado>` (ex.: `/flow/enviar/travado`). A moldura segue o mesmo UI do protótipo desktop-new-ui-2026: abas das funcionalidades no topo, barra lateral escura com as jornadas numeradas e a nota do estado atual (micro-interações, com botão de copiar), caixa "Simular" na Transcrição e seletor de idioma (PT / texto do Figma) no canto. No celular a barra abre pela aba "Estados" na borda esquerda. Setas ← → do teclado passam de estado.
 
 Arquivos: `flow/index.html`, `flow/flow.css`, `flow/flow.js` (jornadas, estados e interações), `flow/icons.js` (ícones do Figma), `flow/assets/img/`.

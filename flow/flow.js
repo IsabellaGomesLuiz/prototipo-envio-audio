@@ -9,7 +9,7 @@
   var screensEl = $('#screens');
 
   /* ---------------- textos ---------------- */
-  var LANG = 'en';
+  var LANG = 'pt';
   var TX = {
     transcribe: ['Transcribe', 'Transcrever'],
     forwarded: ['Forwarded', 'Encaminhada'],
@@ -254,6 +254,7 @@
   // vai para um estado nomeado, reconstruindo a cena
   function go(e, how, push) {
     if (!e) return;
+    if (TRJ[e.j.k]) OUTCOME = e.s.k === 'indisponivel' ? 'fail' : 'ok';
     clearTimers();
     closeOverlays(true);
     cur = e;
@@ -843,29 +844,51 @@
     clearTimeout(tt); tt = setTimeout(function () { el.classList.remove('show'); }, 2200);
   }
 
-  /* ---------------- painel lateral + anotações ---------------- */
+  /* ---------------- moldura: abas, jornadas, notas, simular ---------------- */
+  var LU = function (p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
+  var TABS = [
+    { k: 'env', t: 'Enviar áudio', ic: LU('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 01-14 0v-1M12 18v4"/>'), j: ['enviar', 'sem-conexao'] },
+    { k: 'rec', t: 'Receber áudio', ic: LU('<path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/>'), j: ['receber', 'receber-grupo', 'casos'] },
+    { k: 'uni', t: 'Visualização única', ic: LU('<path d="M12 3a9 9 0 109 9" stroke-dasharray="2.6 2.6"/><path d="M12 3a9 9 0 019 9"/><path d="M10.5 9.5L12.5 8v8"/>'), j: ['enviar-unica', 'receber-unica'] },
+    { k: 'tra', t: 'Transcrição', ic: LU('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4"/>'), j: ['transcrever', 'transcrever-menu', 'configuracoes'] },
+    { k: 'ntf', t: 'Notificação', ic: LU('<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 003.4 0"/>'), j: ['notificacao'] }
+  ];
+  var JCOL = ['#19B852', '#1679E2', '#8A5CF6', '#0FA3B1'];
+  var TRJ = { transcrever: 1, 'transcrever-menu': 1 };
+  function tabOf(e) { for (var i = 0; i < TABS.length; i++) if (TABS[i].j.indexOf(e.j.k) >= 0) return TABS[i]; return TABS[0]; }
+  function jByKey(k) { for (var i = 0; i < J.length; i++) if (J[i].k === k) return J[i]; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function langPill() { return '<div class="em-lang" role="group" aria-label="Idioma dos textos"><button data-lang="pt" class="' + (LANG === 'pt' ? 'em-on' : '') + '">PT</button><button data-lang="en" class="' + (LANG === 'en' ? 'em-on' : '') + '">Figma</button></div>'; }
   function paintNav() {
-    var html = '';
-    J.forEach(function (j, ji) {
-      html += '<div class="nj"><div class="nj-t">' + j.t + (j.extra ? ' <small>· fora do Figma</small>' : '') + '</div>';
-      j.states.forEach(function (s, i) {
-        var on = cur && cur.j === j && cur.s === s;
-        html += '<button class="ns' + (on ? ' on' : '') + '" data-j="' + j.k + '" data-s="' + s.k + '"' + (on ? ' aria-current="page"' : '') + '><i>' + (i + 1) + '</i>' + s.t + '</button>';
-      });
-      html += '</div>';
-    });
-    $('#navList').innerHTML = html;
-    var on = $('#navList .ns.on'); if (on && on.scrollIntoView && innerWidth >= 1000) on.scrollIntoView({ block: 'nearest' });
-    // anotações
-    $('#ntJ').textContent = cur.j.t + ' · ' + (cur.i + 1) + '/' + cur.j.states.length;
-    $('#ntT').textContent = cur.s.t;
-    $('#ntD').textContent = cur.s.d;
-    $('#ntH').innerHTML = '<b>Como interagir:</b> ' + cur.s.h;
-    $('#ntMi').textContent = miText(cur);
-    var idx = FLAT.indexOf(cur);
-    $('#pgLbl').textContent = (idx + 1) + ' de ' + FLAT.length;
+    var T = tabOf(cur), tabs = $('#tabs'), left = tabs.scrollLeft;
+    tabs.innerHTML = TABS.map(function (x) { var on = x === T; return '<button class="em-tab' + (on ? ' em-on' : '') + '" role="tab" aria-selected="' + on + '" data-tab="' + x.k + '">' + x.ic + x.t + '</button>'; }).join('');
+    tabs.scrollLeft = left;
+    $('#sideTitle').textContent = T.t;
+    var jn = $('#navList'), keep = jn._tab === T.k ? jn.scrollTop : 0; jn._tab = T.k;
+    jn.innerHTML = T.j.map(function (jk, n) {
+      var j = jByKey(jk), here = j === cur.j;
+      return '<div class="em-j"><div class="em-j-title"><span class="em-j-n" style="background:' + JCOL[n % JCOL.length] + '">' + (n + 1) + '</span>' + j.t + (j.extra ? '<span class="em-j-tag">fora do Figma</span>' : '') + '</div>' +
+        j.states.map(function (s) { var on = here && s === cur.s; return '<button class="em-step' + (on ? ' em-cur' : '') + '" data-j="' + j.k + '" data-s="' + s.k + '"' + (on ? ' aria-current="page"' : '') + '>' + s.t + '</button>'; }).join('') +
+        (here ? '<div class="em-notes"><div class="em-note"><span class="em-note-tag">Nota</span>' +
+          '<h4>' + esc(cur.s.t) + '</h4><ul><li>' + esc(cur.s.d) + '</li><li><b>Como interagir:</b> ' + cur.s.h + '</li></ul>' +
+          '<h4>Micro-interações</h4><ul>' + cur.s.mi.map(function (k) { return '<li>' + esc(MI[k]) + '</li>'; }).join('') + '</ul>' +
+          '<div class="em-note-row"><button data-copy="state">Copiar anotações</button><button data-copy="all">Copiar todas</button></div></div></div>' : '') +
+        '</div>';
+    }).join('');
+    jn.scrollTop = keep;
+    var curBtn = jn.querySelector('.em-cur');
+    if (curBtn) { var r = curBtn.getBoundingClientRect(), jr = jn.getBoundingClientRect(); if (r.top < jr.top || r.bottom > jr.bottom) jn.scrollTop += r.top - jr.top - 60; }
+    // simular (como no protótipo desktop: só aparece onde faz sentido) + opções no celular
+    var sim = '';
+    if (T.k === 'tra') sim += '<label for="simTr">Ao transcrever, simular</label><select id="simTr"><option value="ok"' + (OUTCOME === 'ok' ? ' selected' : '') + '>Transcrição concluída</option><option value="fail"' + (OUTCOME === 'fail' ? ' selected' : '') + '>Transcrição indisponível</option></select>' +
+      '<small>Cada passo da lista já escolhe a condição certa. Mude aqui para testar livremente.</small>';
+    sim += '<div class="em-mob">' + langPill() + '<button class="em-rm" data-rm="1" aria-pressed="' + rmOn() + '">Reduzir movimento</button></div>';
+    var simEl = $('#sim'); simEl.innerHTML = sim; simEl.classList.toggle('only-mob', T.k !== 'tra');
+    $$('.em-top .em-lang button').forEach(function (b) { b.classList.toggle('em-on', b.getAttribute('data-lang') === LANG); });
+    $('#optMotion').setAttribute('aria-pressed', rmOn());
     document.title = cur.s.t + ' · ' + cur.j.t + ' · PhizChat';
   }
+  function rmOn() { return document.documentElement.classList.contains('rm'); }
   function miText(e) { return e.s.mi.map(function (k) { return '- ' + MI[k]; }).join('\n'); }
   function allNotes() {
     return J.map(function (j) {
@@ -875,63 +898,56 @@
     }).join('\n\n');
   }
   function copy(txt) {
-    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast('Anotações copiadas'); }, function () { toast('Não deu para copiar aqui. Selecione o texto do painel.'); });
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast('Anotações copiadas'); }, function () { toast('Não deu para copiar aqui'); });
   }
-  $('#navList').addEventListener('click', function (ev) {
-    var b = ev.target.closest('.ns'); if (!b) return;
-    var e = find(b.getAttribute('data-j'), b.getAttribute('data-s'));
-    var how = (cur && e.j === cur.j) ? (e.i > cur.i ? 'forward' : 'back') : 'fade';
-    go(e, how);
-    navClose();
+  function setLang(l) { LANG = l; try { localStorage.setItem('flowLang', LANG); } catch (er) {} go(cur, 'fade', false); }
+  function toggleRm() { document.documentElement.classList.toggle('rm'); paintNav(); }
+  $('#navwrap').addEventListener('click', function (ev) {
+    var tb = ev.target.closest('[data-tab]');
+    if (tb) { var T = TABS.filter(function (x) { return x.k === tb.getAttribute('data-tab'); })[0]; if (T !== tabOf(cur)) go(find(T.j[0]), 'fade'); return; }
+    var b = ev.target.closest('.em-step');
+    if (b) {
+      var e = find(b.getAttribute('data-j'), b.getAttribute('data-s'));
+      go(e, (cur && e.j === cur.j) ? (e.i > cur.i ? 'forward' : 'back') : 'fade');
+      navClose(); return;
+    }
+    var c = ev.target.closest('[data-copy]');
+    if (c) { copy(c.getAttribute('data-copy') === 'all' ? allNotes() : '## Micro-interações — ' + cur.j.t + ' · ' + cur.s.t + '\n' + miText(cur)); return; }
+    var lg = ev.target.closest('[data-lang]'); if (lg) { setLang(lg.getAttribute('data-lang')); return; }
+    if (ev.target.closest('[data-rm]')) toggleRm();
   });
-  $('#cpState').addEventListener('click', function () { copy('## Micro-interações — ' + cur.j.t + ' · ' + cur.s.t + '\n' + miText(cur)); });
-  $('#cpAll').addEventListener('click', function () { copy(allNotes()); });
-  $('#prevSt').addEventListener('click', function () { var i = FLAT.indexOf(cur); if (i > 0) go(FLAT[i - 1], FLAT[i - 1].j === cur.j ? 'back' : 'fade'); });
-  $('#nextSt').addEventListener('click', function () { var i = FLAT.indexOf(cur); if (i < FLAT.length - 1) go(FLAT[i + 1], FLAT[i + 1].j === cur.j ? 'forward' : 'fade'); });
+  $('#navwrap').addEventListener('change', function (ev) { if (ev.target.id === 'simTr') OUTCOME = ev.target.value; });
+  $('.em-top .em-lang').addEventListener('click', function (ev) { var b = ev.target.closest('[data-lang]'); if (b) setLang(b.getAttribute('data-lang')); });
+  $('#optMotion').addEventListener('click', toggleRm);
+  function step(d) {
+    var i = FLAT.indexOf(cur) + d; if (i < 0 || i >= FLAT.length) return;
+    go(FLAT[i], FLAT[i].j === cur.j ? (d > 0 ? 'forward' : 'back') : 'fade');
+  }
   document.addEventListener('keydown', function (e) {
-    if (e.target.closest && e.target.closest('input')) return;
-    if (e.key === 'ArrowRight') $('#nextSt').click();
-    if (e.key === 'ArrowLeft') $('#prevSt').click();
+    if (e.target.closest && e.target.closest('input,select')) return;
+    if (e.key === 'ArrowRight') step(1);
+    if (e.key === 'ArrowLeft') step(-1);
     if (e.key === 'Escape') navClose();
   });
-  function navOpen() { $('#nav').classList.add('open'); $('#app').classList.add('navopen'); }
-  function navClose() { $('#nav').classList.remove('open'); $('#app').classList.remove('navopen'); }
+  function navOpen() { $('#app').classList.add('navopen'); }
+  function navClose() { $('#app').classList.remove('navopen'); }
   $('#navOpen').addEventListener('click', navOpen);
   $('#navClose').addEventListener('click', navClose);
   $('#app').addEventListener('click', function (e) { if (e.target === $('#app')) navClose(); });
-
-  // opções: idioma, resultado da transcrição, reduzir movimento
-  var opts = $('.nav-opts');
-  var seg2 = document.createElement('div');
-  seg2.className = 'seg'; seg2.setAttribute('role', 'group'); seg2.setAttribute('aria-label', 'Resultado da transcrição');
-  seg2.innerHTML = '<button data-out="ok" class="on">Transcrição: ok</button><button data-out="fail">Transcrição: falha</button>';
-  opts.insertBefore(seg2, opts.lastElementChild);
-  seg2.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    OUTCOME = b.getAttribute('data-out');
-    $$('button', seg2).forEach(function (x) { x.classList.toggle('on', x === b); });
-  });
-  $('.seg[aria-label="Idioma dos textos do Figma"]').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    LANG = b.getAttribute('data-lang');
-    $$('button', e.currentTarget).forEach(function (x) { x.classList.toggle('on', x === b); });
-    try { localStorage.setItem('flowLang', LANG); } catch (er) {}
-    go(cur, 'fade', false);
-  });
-  $('#optMotion').addEventListener('change', function (e) { document.documentElement.classList.toggle('rm', e.target.checked); });
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) $('#optMotion').checked = true;
-  try { if (localStorage.getItem('flowLang') === 'pt') { LANG = 'pt'; $$('[data-lang]').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-lang') === 'pt'); }); } } catch (er) {}
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
+  try { var sl = localStorage.getItem('flowLang'); if (sl === 'en' || sl === 'pt') LANG = sl; } catch (er) {}
 
   /* escala do aparelho no desktop */
   function fit() {
-    var k = Math.min(1, (innerHeight - 120) / 852);
+    var k = Math.min(1, (innerHeight - 56 - 96) / 852, (innerWidth - 312 - 48) / 393);
     $('#phone').style.setProperty('--k', k.toFixed(3));
   }
   addEventListener('resize', fit); fit();
 
   /* início */
   var first = fromPath();
-  cur = first; scene = first.s.s();
+  cur = first; if (TRJ[first.j.k]) OUTCOME = first.s.k === 'indisponivel' ? 'fail' : 'ok';
+  scene = first.s.s();
   render('none');
   history.replaceState({ p: pathOf(first) }, '', pathOf(first));
   paintNav();
